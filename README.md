@@ -106,26 +106,9 @@ Pra um projeto que **já integra duas APIs externas**, com validação, históri
    - `WEATHERSTACK_ACCESS_KEY` pra consulta de clima; leia os comentários no `.env.example` sobre `WEATHERSTACK_BASE_URI` (plano grátis vs HTTPS).
    - Textos do portfólio (`VITE_PORTFOLIO_*`): valores com **espaço** têm que ir entre **aspas duplas** no `.env`.
 3. **`composer install`** — dependências PHP respeitando o `composer.lock`.
-4. **`php artisan key:generate`** — preenche `APP_KEY` se ainda estiver vazio.
-5. **`php artisan migrate`** — cria/atualiza tabelas (ajuste se no seu fluxo usa refresh/seed).
+4. ** `docker compose  up --build -d`** criar o container com as dependencias necessárias para rodar LARAVEL
 6. **`npm install`** — dependências do front (gera/atualiza `node_modules`).
 7. **Wayfinder (rotas TS):** se o seu fluxo de build exigir, rode `php artisan wayfinder:generate` (alguns setups já disparam isso no `npm run dev` / build; se der erro de rota, rode na mão).
-
-### Subir back-end e front-end no dia a dia (ordem lógica)
-
-**Opção A — dois terminais (mais explícito)**  
-1. Terminal 1: `php artisan serve` — Laravel em `http://127.0.0.1:8000` (ou outra porta com `--port=…`).  
-2. Terminal 2: `npm run dev` — Vite sobe (porta típica `5173`; veja a linha que o comando imprime).  
-3. Abra no **navegador** o URL do **Laravel** (o do `serve`), não só o do Vite: as páginas Inertia vêm do PHP e puxam os assets do Vite em modo dev.
-
-**Opção B — um comando só**  
-`composer run dev` — na raiz do projeto sobe em paralelo servidor PHP, Vite, fila e Pail. Espere todos iniciarem; use o mesmo host/porta que o `artisan serve` mostrar.
-
-**Opção C — Laravel Sail (Docker)**  
-1. Configure o `.env` pro Sail (`DB_HOST=mysql`, `redis`, etc., conforme a documentação oficial do Sail).  
-2. `./vendor/bin/sail up` ou `docker compose up -d`, conforme o seu fluxo.  
-3. Se o `docker-compose.yml` tiver o serviço `vite-build`, no `up` pode rodar `npm ci` (só se não existir `node_modules`) e `npm run build` **antes** do PHP subir — útil pra CI ou imagem “já compilada”; pra trabalhar com **hot reload**, normalmente você também quer `npm run dev` (ex.: `./vendor/bin/sail npm run dev` em outro terminal, ou ajuste o compose ao seu hábito).  
-4. Só pra compilar assets dentro do container: `docker compose exec laravel.test npm run build` (ou `./vendor/bin/sail npm run build`).
 
 ### Só assets pra produção / sem Vite rodando
 
