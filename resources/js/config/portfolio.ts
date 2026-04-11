@@ -31,7 +31,7 @@ export const portfolioProjects: PortfolioProject[] = [
     {
         title: 'Consultas ViaCEP & clima',
         description:
-            'Pesquisa de endereços por CEP, clima atual (WeatherStack) e histórico de consultas guardadas numa grelha com comparação.',
+            'Pesquisa de endereços por CEP, clima atual (WeatherStack) e histórico de consultas guardadas numa grid com comparação.',
         stack: ['Laravel', 'Inertia', 'React', 'TypeScript', 'Tailwind'],
         href: servicosConsultasIndex.url(),
     },

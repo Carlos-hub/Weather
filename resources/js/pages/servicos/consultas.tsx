@@ -67,7 +67,7 @@ export default function ServicosConsultas() {
                     </h1>
                     <p className="text-muted-foreground text-sm">
                         Pesquise por CEP (ViaCEP) e por cidade (clima). Guarde os
-                        resultados e consulte o histórico na grelha abaixo.
+                        resultados e consulte o histórico na grid abaixo.
                     </p>
                 </header>
 

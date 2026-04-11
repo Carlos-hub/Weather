@@ -100,7 +100,7 @@ export function LookupHistoryPanel({
                 </h2>
                 <p className="text-muted-foreground text-sm">
                     Para comparar duas consultas de clima guardadas, marque até
-                    duas linhas «Clima» na primeira coluna da grelha; o resumo
+                    duas linhas «Clima» na primeira coluna da grid; o resumo
                     aparece na secção «Comparar consultas…» abaixo (pode limpar
                     a seleção a qualquer momento).
                 </p>
