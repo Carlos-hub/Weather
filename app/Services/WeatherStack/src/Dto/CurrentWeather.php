@@ -48,11 +48,7 @@ final readonly class CurrentWeather
         }
         $firstDescription = isset($descriptions[0]) && is_string($descriptions[0]) ? $descriptions[0] : '';
 
-        $icons = $current['weather_icons'] ?? [];
-        if (! is_array($icons)) {
-            $icons = [];
-        }
-        $icons = array_values(array_filter($icons, is_string(...)));
+        $icons = self::normalizeWeatherIcons($current);
 
         return new self(
             locationName: self::string($location, 'name'),
@@ -106,5 +102,43 @@ final readonly class CurrentWeather
         }
 
         return 0;
+    }
+
+    /**
+     * @param  array<string, mixed>  $current
+     * @return list<string>
+     */
+    private static function normalizeWeatherIcons(array $current): array
+    {
+        $raw = $current['weather_icons'] ?? null;
+
+        if (is_string($raw)) {
+            $raw = trim($raw);
+
+            return $raw === '' ? [] : [$raw];
+        }
+
+        $urls = [];
+        if (is_array($raw)) {
+            foreach ($raw as $item) {
+                if (is_string($item) && $item !== '') {
+                    $urls[] = $item;
+                }
+            }
+        }
+
+        if ($urls !== []) {
+            return array_values($urls);
+        }
+
+        $single = $current['weather_icon'] ?? null;
+        if (is_string($single)) {
+            $single = trim($single);
+            if ($single !== '') {
+                return [$single];
+            }
+        }
+
+        return [];
     }
 }

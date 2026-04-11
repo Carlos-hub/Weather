@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
-import { dashboard } from '@/routes';
+import { dashboard, home } from '@/routes';
 
 export default function Dashboard() {
     return (
@@ -28,6 +28,10 @@ export default function Dashboard() {
 
 Dashboard.layout = {
     breadcrumbs: [
+        {
+            title: 'Portfólio',
+            href: home(),
+        },
         {
             title: 'Dashboard',
             href: dashboard(),

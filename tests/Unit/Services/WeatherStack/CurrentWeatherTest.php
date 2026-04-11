@@ -66,4 +66,63 @@ final class CurrentWeatherTest extends TestCase
 
         CurrentWeather::fromApiPayload(['location' => ['name' => 'X']]);
     }
+
+    #[Test]
+    public function it_wraps_a_string_weather_icons_value(): void
+    {
+        $payload = [
+            'location' => [
+                'name' => 'X',
+                'country' => 'Y',
+                'region' => 'Z',
+                'lat' => '1',
+                'lon' => '2',
+            ],
+            'current' => [
+                'observation_time' => '12:00 PM',
+                'temperature' => 20,
+                'weather_descriptions' => ['Clear'],
+                'weather_icons' => 'https://example.com/one.png',
+                'wind_speed' => 0,
+                'wind_dir' => 'N',
+                'pressure' => 1000,
+                'humidity' => 50,
+                'feelslike' => 20,
+            ],
+        ];
+
+        $dto = CurrentWeather::fromApiPayload($payload);
+
+        $this->assertSame(['https://example.com/one.png'], $dto->weatherIcons);
+    }
+
+    #[Test]
+    public function it_falls_back_to_singular_weather_icon(): void
+    {
+        $payload = [
+            'location' => [
+                'name' => 'X',
+                'country' => 'Y',
+                'region' => 'Z',
+                'lat' => '1',
+                'lon' => '2',
+            ],
+            'current' => [
+                'observation_time' => '12:00 PM',
+                'temperature' => 20,
+                'weather_descriptions' => ['Clear'],
+                'weather_icons' => [],
+                'weather_icon' => 'https://example.com/fallback.png',
+                'wind_speed' => 0,
+                'wind_dir' => 'N',
+                'pressure' => 1000,
+                'humidity' => 50,
+                'feelslike' => 20,
+            ],
+        ];
+
+        $dto = CurrentWeather::fromApiPayload($payload);
+
+        $this->assertSame(['https://example.com/fallback.png'], $dto->weatherIcons);
+    }
 }
