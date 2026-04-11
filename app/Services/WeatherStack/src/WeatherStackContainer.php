@@ -23,7 +23,7 @@ final class WeatherStackContainer
 
     public static function fromValues(
         string $accessKey,
-        string $baseUri = 'https://api.weatherstack.com',
+        string $baseUri = 'http://api.weatherstack.com',
         ?HttpTransportInterface $transport = null,
     ): self {
         self::assertNonEmptyAccessKey($accessKey);
@@ -38,7 +38,7 @@ final class WeatherStackContainer
     {
         $accessKey = (string) ($config['access_key'] ?? '');
         self::assertNonEmptyAccessKey($accessKey);
-        $baseUri = (string) ($config['base_uri'] ?? 'https://api.weatherstack.com');
+        $baseUri = (string) ($config['base_uri'] ?? 'http://api.weatherstack.com');
 
         return new self($accessKey, $baseUri, $transport);
     }

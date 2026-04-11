@@ -44,4 +44,53 @@ final class ClientHttpTransportTest extends TestCase
         $this->assertSame(1, $data['a']);
         $this->assertSame('ok', $data['nested']['b']);
     }
+
+    #[Test]
+    public function get_retries_over_http_when_https_returns_subscription_access_restricted(): void
+    {
+        $errorJson = json_encode([
+            'success' => false,
+            'error' => [
+                'code' => 403,
+                'type' => 'forbidden',
+                'info' => 'Access Restricted - Your current Subscription Plan does not support this API Function.',
+            ],
+        ], JSON_THROW_ON_ERROR);
+
+        $okJson = json_encode(['ok' => true], JSON_THROW_ON_ERROR);
+
+        $streamErr = Mockery::mock(StreamInterface::class);
+        $streamErr->shouldReceive('__toString')->andReturn($errorJson);
+        $responseErr = Mockery::mock(ResponseInterface::class);
+        $responseErr->shouldReceive('getBody')->andReturn($streamErr);
+
+        $streamOk = Mockery::mock(StreamInterface::class);
+        $streamOk->shouldReceive('__toString')->andReturn($okJson);
+        $responseOk = Mockery::mock(ResponseInterface::class);
+        $responseOk->shouldReceive('getBody')->andReturn($streamOk);
+
+        ClientHttp::shouldReceive('request')
+            ->once()
+            ->with(
+                'GET',
+                'https://api.weatherstack.com/current',
+                Mockery::on(static fn (array $o): bool => ($o['query']['q'] ?? null) === 'x'),
+            )
+            ->andReturn($responseErr);
+
+        ClientHttp::shouldReceive('request')
+            ->once()
+            ->with(
+                'GET',
+                'http://api.weatherstack.com/current',
+                Mockery::on(static fn (array $o): bool => ($o['query']['q'] ?? null) === 'x'),
+            )
+            ->andReturn($responseOk);
+
+        $transport = new ClientHttpTransport('https://api.weatherstack.com');
+
+        $data = $transport->get('current', ['q' => 'x']);
+
+        $this->assertTrue($data['ok']);
+    }
 }

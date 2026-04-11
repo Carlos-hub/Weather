@@ -17,8 +17,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { fetchWithCsrf } from '@/lib/servicos-api';
-import { listWeatherIconUrls } from '@/lib/weather-icon-urls';
 import { cn } from '@/lib/utils';
+import { listWeatherIconUrls } from '@/lib/weather-icon-urls';
 import type { WeatherPayload } from '@/types/servicos-consultas';
 
 type Props = {
@@ -29,7 +29,8 @@ export function WeatherConsultaPanel({ onSaved }: Props) {
     const sectionId = useId();
     const [cityQuery, setCityQuery] = useState('');
     const [units, setUnits] = useState<'m' | 's' | 'f' | ''>('');
-    const [language, setLanguage] = useState<'en' | 'es' | 'pt'>('pt');
+    /** Vazio = não enviar `language` (igual ao típico `tinker`/curl); plano grátis evita 605 + 2º pedido. */
+    const [language, setLanguage] = useState<'en' | 'es' | 'pt' | ''>('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [data, setData] = useState<WeatherPayload | null>(null);
@@ -55,7 +56,10 @@ export function WeatherConsultaPanel({ onSaved }: Props) {
                 params.set('units', units);
             }
 
-            params.set('language', language);
+            if (language) {
+                params.set('language', language);
+            }
+
             const res = await fetchWithCsrf(`/servicos/clima?${params.toString()}`);
             const body = (await res.json()) as Record<string, unknown>;
 
@@ -204,10 +208,17 @@ export function WeatherConsultaPanel({ onSaved }: Props) {
                                     value={language}
                                     onChange={(e) =>
                                         setLanguage(
-                                            e.target.value as 'en' | 'es' | 'pt',
+                                            e.target.value as
+                                                | 'en'
+                                                | 'es'
+                                                | 'pt'
+                                                | '',
                                         )
                                     }
                                 >
+                                    <option value="">
+                                        Predefinição da API (recomendado)
+                                    </option>
                                     <option value="pt">Português</option>
                                     <option value="en">English</option>
                                     <option value="es">Español</option>

@@ -133,4 +133,65 @@ final class WeatherStackClientTest extends TestCase
             $this->assertSame('invalid_access_key', $e->errorType);
         }
     }
+
+    #[Test]
+    public function current_retries_without_language_after_invalid_language_error(): void
+    {
+        $state = ['calls' => 0, 'queries' => []];
+
+        $transport = new class($state) implements HttpTransportInterface
+        {
+            /**
+             * @param  array{calls: int, queries: list<array<string, mixed>>}  $state
+             */
+            public function __construct(private array &$state) {}
+
+            public function get(string $path, array $query): array
+            {
+                $this->state['calls']++;
+                $this->state['queries'][] = $query;
+
+                if ($this->state['calls'] === 1) {
+                    return [
+                        'success' => false,
+                        'error' => [
+                            'code' => 605,
+                            'type' => 'invalid_language',
+                            'info' => 'Invalid language.',
+                        ],
+                    ];
+                }
+
+                return [
+                    'location' => [
+                        'name' => 'Lisbon',
+                        'country' => 'Portugal',
+                        'region' => 'Lisboa',
+                        'lat' => '38.717',
+                        'lon' => '-9.133',
+                    ],
+                    'current' => [
+                        'observation_time' => '10:00 AM',
+                        'temperature' => 20,
+                        'weather_descriptions' => ['Clear'],
+                        'weather_icons' => [],
+                        'wind_speed' => 10,
+                        'wind_dir' => 'W',
+                        'pressure' => 1020,
+                        'humidity' => 60,
+                        'feelslike' => 20,
+                    ],
+                ];
+            }
+        };
+
+        $client = new WeatherStackClient('secret-key', $transport);
+        $result = $client->current('Lisbon', units: 'm', language: 'pt');
+
+        $this->assertSame(2, $state['calls']);
+        $this->assertArrayHasKey('language', $state['queries'][0]);
+        $this->assertSame('pt', $state['queries'][0]['language']);
+        $this->assertArrayNotHasKey('language', $state['queries'][1]);
+        $this->assertSame('Lisbon', $result->locationName);
+    }
 }

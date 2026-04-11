@@ -37,7 +37,11 @@ return [
 
     'weatherstack' => [
         'access_key' => env('WEATHERSTACK_ACCESS_KEY'),
-        'base_uri' => env('WEATHERSTACK_BASE_URI', 'https://api.weatherstack.com'),
+        /*
+         * O plano gratuito costuma exigir HTTP; HTTPS pode devolver "Access Restricted" (403/105).
+         * Planos pagos: define WEATHERSTACK_BASE_URI=https://api.weatherstack.com no .env
+         */
+        'base_uri' => env('WEATHERSTACK_BASE_URI', 'http://api.weatherstack.com'),
     ],
 
     'viacep' => [
