@@ -99,14 +99,17 @@ Pra um projeto que **já integra duas APIs externas**, com validação, históri
 
 ### Primeira vez nessa máquina (setup)
 
-1. Entre na pasta do projeto (raiz onde está o `composer.json`).
-2. **`.env`:** `cp .env.example .env` (no Windows, equivalente) e edite o que precisar:
+1. Rodar `docker run --rm \
+  -v $(pwd):/app \
+  -w /app \
+  composer:2 install --ignore-platform-reqs` Para instalar as dependencias do composer
+2. Rodar as migrations: docker compose exec -it laravel.test php artisan migrate
+3. Entre na pasta do projeto (raiz onde está o `composer.json`).
+4. **`.env`:** `cp .env.example .env` (no Windows, equivalente) e edite o que precisar:
    - `APP_URL` batendo com onde você vai abrir o site (ex.: `http://127.0.0.1:8000` se usar `artisan serve` na porta padrão).
    - Banco (`DB_*` ou SQLite — se for o caso, garanta o arquivo, por exemplo `database/database.sqlite`).
    - `WEATHERSTACK_ACCESS_KEY` pra consulta de clima; leia os comentários no `.env.example` sobre `WEATHERSTACK_BASE_URI` (plano grátis vs HTTPS).
-   - Textos do portfólio (`VITE_PORTFOLIO_*`): valores com **espaço** têm que ir entre **aspas duplas** no `.env`.
-3. **`composer install`** — dependências PHP respeitando o `composer.lock`.
-4. ** `docker compose  up --build -d`** criar o container com as dependencias necessárias para rodar LARAVEL
+5. ** `docker compose  up --build -d`** criar o container com as dependencias necessárias para rodar LARAVEL
 6. **`npm install`** — dependências do front (gera/atualiza `node_modules`).
 7. **Wayfinder (rotas TS):** se o seu fluxo de build exigir, rode `php artisan wayfinder:generate` (alguns setups já disparam isso no `npm run dev` / build; se der erro de rota, rode na mão).
 
