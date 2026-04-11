@@ -30,7 +30,7 @@ class StoreServiceLookupController extends Controller
         }
 
         $lookup = ServiceLookup::query()->create([
-            'user_id' => $request->user()?->id,
+            'user_id' => null,
             'type' => $validated['type'],
             'input_summary' => $validated['input'],
             'response' => $validated['payload'],

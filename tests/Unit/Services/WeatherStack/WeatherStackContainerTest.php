@@ -13,8 +13,7 @@ final class WeatherStackContainerTest extends TestCase
     #[Test]
     public function from_config_builds_container_with_lazy_client(): void
     {
-        $transport = new class implements HttpTransportInterface
-        {
+        $transport = new class implements HttpTransportInterface {
             public function get(string $path, array $query): array
             {
                 return [
@@ -59,8 +58,7 @@ final class WeatherStackContainerTest extends TestCase
     #[Test]
     public function from_laravel_config_array_uses_keys(): void
     {
-        $transport = new class implements HttpTransportInterface
-        {
+        $transport = new class implements HttpTransportInterface {
             public function get(string $path, array $query): array
             {
                 return [

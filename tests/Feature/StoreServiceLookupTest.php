@@ -38,6 +38,7 @@ class StoreServiceLookupTest extends TestCase
         $this->assertDatabaseHas('service_lookups', [
             'type' => 'viacep',
             'input_summary' => '01001000',
+            'user_id' => null,
         ]);
 
         $this->assertSame('01001-000', ServiceLookup::first()->response['cep']);
@@ -71,6 +72,7 @@ class StoreServiceLookupTest extends TestCase
         $this->assertDatabaseHas('service_lookups', [
             'type' => 'weatherstack',
             'input_summary' => 'Lisbon',
+            'user_id' => null,
         ]);
     }
 

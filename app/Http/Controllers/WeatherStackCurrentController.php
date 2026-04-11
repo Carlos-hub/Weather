@@ -24,7 +24,7 @@ class WeatherStackCurrentController extends Controller
         $validated = $request->validate([
             'query' => ['required', 'string', 'max:200'],
             'units' => ['sometimes', 'nullable', 'string', 'in:m,s,f'],
-            'language' => ['sometimes', 'nullable', 'string', 'max:10'],
+            'language' => ['sometimes', 'nullable', 'string', 'in:en,es,pt'],
         ]);
 
         /** @var WeatherStackContainer $weatherStack */
