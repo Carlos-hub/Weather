@@ -124,3 +124,5 @@ Pra um projeto que **já integra duas APIs externas**, com validação, históri
 - **Clima / plano WeatherStack:** veja `config/services.php` e os comentários no `.env.example`.
 
 ---
+
+![Gif do sistema em funcionamento](./docs/system.gif)
