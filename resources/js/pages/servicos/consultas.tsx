@@ -1,10 +1,27 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { LookupHistoryPanel } from '@/components/servicos/lookup-history-panel';
 import { ViaCepConsultaPanel } from '@/components/servicos/via-cep-consulta-panel';
-import { WeatherConsultaPanel } from '@/components/servicos/weather-consulta-panel';
+import {
+    WeatherConsultaPanel,
+    type WeatherCitySuggestionFromCep,
+} from '@/components/servicos/weather-consulta-panel';
 import { home } from '@/routes';
-import type { PaginatorPayload } from '@/types/servicos-consultas';
+import type {
+    PaginatorPayload,
+    ViaCepPayload,
+} from '@/types/servicos-consultas';
+
+function buildWeatherQueryFromViaCep(payload: ViaCepPayload): string | null {
+    const localidade = payload.localidade?.trim();
+    if (!localidade) {
+        return null;
+    }
+
+    const uf = payload.uf?.trim();
+
+    return localidade;
+}
 
 export default function ServicosConsultas() {
     const { filters, lookups } = usePage<{
@@ -14,6 +31,18 @@ export default function ServicosConsultas() {
 
     const reloadLookups = useCallback(() => {
         router.reload({ only: ['lookups', 'filters'] });
+    }, []);
+
+    const [cityFromCep, setCityFromCep] =
+        useState<WeatherCitySuggestionFromCep | null>(null);
+
+    const onViaCepLookupSuccess = useCallback((payload: ViaCepPayload) => {
+        const query = buildWeatherQueryFromViaCep(payload);
+        if (!query) {
+            return;
+        }
+
+        setCityFromCep({ query });
     }, []);
 
     const applyFilters = useCallback(
@@ -43,8 +72,14 @@ export default function ServicosConsultas() {
                 </header>
 
                 <div className="grid gap-6 lg:grid-cols-2">
-                    <ViaCepConsultaPanel onSaved={reloadLookups} />
-                    <WeatherConsultaPanel onSaved={reloadLookups} />
+                    <ViaCepConsultaPanel
+                        onSaved={reloadLookups}
+                        onLookupSuccess={onViaCepLookupSuccess}
+                    />
+                    <WeatherConsultaPanel
+                        onSaved={reloadLookups}
+                        citySuggestionFromCep={cityFromCep}
+                    />
                 </div>
 
                 <LookupHistoryPanel

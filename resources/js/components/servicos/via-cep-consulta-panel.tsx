@@ -19,9 +19,11 @@ import type { ViaCepPayload } from '@/types/servicos-consultas';
 
 type Props = {
     onSaved: () => void;
+    /** Chamado após resposta bem-sucedida da API (ex.: preencher cidade no painel de clima). */
+    onLookupSuccess?: (payload: ViaCepPayload) => void;
 };
 
-export function ViaCepConsultaPanel({ onSaved }: Props) {
+export function ViaCepConsultaPanel({ onSaved, onLookupSuccess }: Props) {
     const sectionId = useId();
     const [cepInput, setCepInput] = useState('');
     const [loading, setLoading] = useState(false);
@@ -58,13 +60,15 @@ export function ViaCepConsultaPanel({ onSaved }: Props) {
                 return;
             }
 
-            setData(body as ViaCepPayload);
+            const payload = body as ViaCepPayload;
+            setData(payload);
+            onLookupSuccess?.(payload);
         } catch {
             setError('Erro de rede ao consultar o ViaCEP.');
         } finally {
             setLoading(false);
         }
-    }, [cepInput]);
+    }, [cepInput, onLookupSuccess]);
 
     const salvar = async () => {
         if (!data) {

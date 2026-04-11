@@ -1,5 +1,5 @@
 import { CloudSun } from 'lucide-react';
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { toast } from 'sonner';
 import { ConsultaFormFooter } from '@/components/servicos/consulta-form-footer';
 import { DefinitionList } from '@/components/servicos/definition-list';
@@ -21,11 +21,20 @@ import { cn } from '@/lib/utils';
 import { listWeatherIconUrls } from '@/lib/weather-icon-urls';
 import type { WeatherPayload } from '@/types/servicos-consultas';
 
-type Props = {
-    onSaved: () => void;
+export type WeatherCitySuggestionFromCep = {
+    query: string;
 };
 
-export function WeatherConsultaPanel({ onSaved }: Props) {
+type Props = {
+    onSaved: () => void;
+    /** Preenchimento do campo «Local» após consulta ViaCEP bem-sucedida. */
+    citySuggestionFromCep?: WeatherCitySuggestionFromCep | null;
+};
+
+export function WeatherConsultaPanel({
+    onSaved,
+    citySuggestionFromCep,
+}: Props) {
     const sectionId = useId();
     const [cityQuery, setCityQuery] = useState('');
     const [units, setUnits] = useState<'m' | 's' | 'f' | ''>('');
@@ -35,6 +44,14 @@ export function WeatherConsultaPanel({ onSaved }: Props) {
     const [error, setError] = useState<string | null>(null);
     const [data, setData] = useState<WeatherPayload | null>(null);
     const [saveBusy, setSaveBusy] = useState(false);
+
+    useEffect(() => {
+        if (!citySuggestionFromCep) {
+            return;
+        }
+
+        setCityQuery(citySuggestionFromCep.query);
+    }, [citySuggestionFromCep]);
 
     const executeConsulta = useCallback(async () => {
         setError(null);
