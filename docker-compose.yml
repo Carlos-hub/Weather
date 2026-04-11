@@ -22,10 +22,27 @@ services:
         networks:
             - sail
         depends_on:
+            vite-build:
+                condition: service_completed_successfully
             mysql:
                 condition: service_healthy
             redis:
                 condition: service_healthy
+
+    # Roda uma vez ao `up`: gera public/build antes do PHP (Compose v2.20+).
+    # Requer Docker Compose com suporte a service_completed_successfully.
+    # Sem node_modules: npm ci; com node_modules no volume: só build (evita apagar deps a cada up).
+    vite-build:
+        image: 'node:24-bookworm-slim'
+        working_dir: /var/www/html
+        volumes:
+            - '.:/var/www/html'
+        networks:
+            - sail
+        command:
+            ['sh', '-lc', 'if ! test -d node_modules; then npm ci; fi && npm run build']
+        restart: 'no'
+        init: true
 
     mysql:
         image: 'mysql:8.4'
