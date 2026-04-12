@@ -1,10 +1,10 @@
 # Weather — notas sobre a organização do projeto
 
-Este documento explica **por que** este Laravel está organizado com pastas em `app/Services` e **por que** há várias pastas com arquivos menores em vez de poucos arquivos enormes.
+A organização das pastas foi definida a partir de services, ou seja as APIs que o projeto irá consumir serão serviços independentes que poderão ser consumidos dentro da aplicação Laravel, a ideia é que esses serviços trabalhem como um domínio da aplicação, dessa forma todos as regras de negócios erros e tratamento de dados e de comportamento do consumo da API é tratado internamente nesse "domínio".
 
 ---
 
-## O problema que isso resolve
+## Deixar esse consumo todo no HTTP é problemático?
 
 O problema é que isso **cola** o seu HTTP (Laravel, rotas, JSON da resposta) com **HTTP de terceiros** (ViaCEP, WeatherStack), com **regras de negócio** (formato de CEP, chave da API, retries) e com **detalhes de transporte** (timeouts, HTTPS, erro de rede). Na hora de testar sem rede, quando a API muda o JSON, quando precisa trocar a biblioteca HTTP ou quando o mesmo fluxo é usado em outro lugar (job, comando Artisan, outro controller), tudo fica acoplado e qualquer mudança vira um susto na aplicação.
 
@@ -39,7 +39,7 @@ Também serve para criar o client com **lazy loading** só quando precisar e par
 
 É onde mora a **regra em volta da API**: qual endpoint chamar, quais query params mandar, como interpretar `success: false`, retries (como o caso do idioma na WeatherStack), etc.
 
-Isso não deveria ficar misturado com “como eu faço o HTTP” — senão atrapalha teste (mock), dificulta achar onde está o problema da API e, se precisar trocar ferramenta ou camada, você troca só o pedaço certo.
+Isso não deveria ficar misturado com “como eu faço o HTTP” — se não atrapalha teste (mock), dificulta achar onde está o problema da API e, se precisar trocar ferramenta ou camada, você troca só o pedaço certo.
 
 ### Http / `ClientHttpTransport`
 
